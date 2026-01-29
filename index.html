@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamHub - Premium HD Movies</title>
+    <style>
+        :root {
+            --primary: #e50914; /* Red color */
+            --dark: #000000;
+            --gray: #141414;
+            --text: #ffffff;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--text);
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: white; }
+
+        /* HEADER */
+        header {
+            background-color: rgba(0,0,0,0.9);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 2px solid var(--primary);
+        }
+        .logo { font-size: 26px; font-weight: bold; color: var(--primary); text-transform: uppercase; }
+        .signup-top {
+            background: var(--primary);
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        /* TV CHANNEL SECTION */
+        .tv-container {
+            position: relative;
+            width: 100%;
+            height: 60vh; /* Takes 60% of screen height */
+            background: #000;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tv-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.5;
+            transition: background-image 1s ease-in-out;
+            filter: blur(5px);
+        }
+
+        .tv-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hd-badge {
+            border: 2px solid #fff;
+            padding: 5px 15px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            background: rgba(0,0,0,0.5);
+            display: inline-block;
+        }
+
+        .movie-title-large {
+            font-size: 2.5rem; /* Large text */
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(0,0,0,0.9);
+            animation: fadeIn 1s ease;
+        }
+
+        /* RED ZOOMING BUTTON */
+        .live-btn {
+            background-color: #ff0000;
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            padding: 15px 40px;
+            border-radius: 50px;
+            border: 3px solid #fff;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+            margin: 20px 0;
+            animation: zoomBtn 1.2s infinite alternate;
+            display: inline-block;
+            text-transform: uppercase;
+        }
+
+        @keyframes zoomBtn {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); box-shadow: 0 0 40px red; }
+        }
+
+        .sub-text {
+            font-size: 14px;
+            color: #ddd;
+            max-width: 800px;
+            margin: 0 auto 10px auto;
+            line-height: 1.5;
+        }
+
+        .telegram-box {
+            background: #0088cc;
+            padding: 10px 20px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        /* ADS */
+        .ad-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+            background: #111;
+            padding: 10px 0;
+        }
+
+        /* MOVIES GRID */
+        .category-title {
+            font-size: 24px;
+            margin: 20px;
+            padding-left: 15px;
+            border-left: 5px solid var(--primary);
+            background: #1f1f1f;
+            padding: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+            padding: 20px;
+        }
+
+        /* CARD DESIGN */
+        .card {
+            background: #1f1f1f;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            z-index: 5;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.7);
+        }
+
+        .poster-box {
+            height: 240px;
+            width: 100%;
+            background: #333;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .poster-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .play-overlay {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 50px;
+            color: rgba(255,255,255,0.8);
+            display: none;
+        }
+        .card:hover .play-overlay { display: block; }
+
+        .card-info {
+            padding: 10px;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .movie-name {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            height: 32px;
+            overflow: hidden;
+        }
+
+        .btn-watch {
+            background: var(--primary);
+            color: white;
+            padding: 5px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .btn-watch.gift { background: #6f42c1; }
+
+        /* FOOTER */
+        footer {
+            background: #111;
+            padding: 40px;
+            text-align: center;
+            border-top: 1px solid #333;
+            margin-top: 20px;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <!-- AD TOP -->
+    <div class="ad-container">
+        <script>
+            atOptions = {
+                'key' : '4aafe09492b089256342c7f5681abad0',
+                'format' : 'iframe',
+                'height' : 90,
+                'width' : 728,
+                'params' : {}
+            };
+        </script>
+        <script src="https://lozengehelped.com/4aafe09492b089256342c7f5681abad0/invoke.js"></script>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <div class="logo">HD<span style="color:white">STREAM</span></div>
+        <a href="https://lofij.com/af?o=e90425336a35d67ccb9d996c80c0c440:e76bf1f97c6e3318e14634619e9052de" class="signup-top">Sign Up Free</a>
+    </header>
+
+    <!-- TV SECTION -->
+    <div class="tv-container">
+        <div class="tv-bg" id="tv-background"></div>
+        <div class="tv-content">
+            <div class="hd-badge">HD LIVE CHANNEL</div>
+            <div class="movie-title-large" id="tv-title">LOADING MOVIE...</div>
+            
+            <a href="https://lofij.com/af?o=e90425336a35d67ccb9d996c80c0c440:e76bf1f97c6e3318e14634619e9052de" class="live-btn">
+                Watch Live Movies
+            </a>
+
+            <div class="sub-text">
+                Live Stream on Today Stream Online, TV Coverage, Replays, Highlights from Anywhere at Anytime.<br>
+                Optimized for PC, Mac, iPad, iPhone, Android, PS4, Xbox One, and Smart TVs.
+            </div>
+
+            <div class="sub-text">
+                👉👉👇👇<br>
+                <a href="https://t.me/ShonaliHowlader" class="telegram-box">
+                    Join our Telegram channel to watch All Sports Live Streaming and get links.
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <div id="content-body"></div>
+
+    <!-- GIFT CARDS SECTION -->
+    <div class="category-title">FREE GIFT CARDS & GIVEAWAYS</div>
+    <div class="grid" id="gift-section"></div>
+
+    <!-- ADS BOTTOM -->
+    <div class="ad-container" style="flex-direction: column; gap: 20px;">
+        <!-- Ad 1 -->
+        <div>
+            <script>
+                atOptions = {
+                    'key' : '445d195fe8a124a2ab47d81ea57f1746',
+                    'format' : 'iframe',
+                    'height' : 60,
+                    'width' : 468,
+                    'params' : {}
+                };
+            </script>
+            <script src="https://lozengehelped.com/445d195fe8a124a2ab47d81ea57f1746/invoke.js"></script>
+        </div>
+        <!-- Ad 2 -->
+        <div>
+            <script async="async" data-cfasync="false" src="https://lozengehelped.com/5634b0b604be4fde202691f628449d51/invoke.js"></script> 
+            <div id="container-5634b0b604be4fde202691f628449d51"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Copyright &copy; 2026. All Rights Reserved.</p>
+        <!-- Histats.com  START -->
+        <script type="text/javascript">var _Hasync= _Hasync|| [];
+        _Hasync.push(['Histats.start', '1,4879532,4,0,0,0,00010000']);
+        _Hasync.push(['Histats.fasi', '1']);
+        _Hasync.push(['Histats.track_hits', '']);
+        (function() {
+        var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async = true;
+        hs.src = ('//s10.histats.com/js15_as.js');
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
+        })();</script>
+        <noscript><a href="/" target="_blank"><img  src="//sstatic1.histats.com/0.gif?4879532&101" alt="counter stats" border="0"></a></noscript>
+        <!-- Histats.com  END -->
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // -- CONFIG --
+        const MOVIE_LINK = "https://lofij.com/af?o=e90425336a35d67ccb9d996c80c0c440:e76bf1f97c6e3318e14634619e9052de";
+        const GIFT_LINK = "https://hubverify.com/cl/?o=67f6e30c0172c";
+
+        // -- DATA LISTS --
+        const movieList = [
+            // USA
+            "28 Years Later: The Bone Temple", "Greenland 2: Migration", "Avengers: Doomsday", 
+            "Spider-Man: Brand New Day", "The Super Mario Galaxy Movie", "Toy Story 5", 
+            "Star Wars: The Mandalorian and Grogu", "Masters of the Universe", "Project Hail Mary", 
+            "Ready or Not 2: Here I Come", "Moana (Live-Action)", "Mortal Kombat II", 
+            "The Cat in the Hat", "The Hunger Games: Sunrise on the Reaping", "Jumanji 4", 
+            "Evil Dead Burn", "The Odyssey", "Mega-Minions", "Animal Friends",
+            // UK
+            "Mutiny", "Peaky Blinders: The Movie", "The Thursday Murder Club",
+            // India
+            "Welcome to the Jungle", "Ikkis", "Parasakthi", "Vaa Vaathiyaar", "Psych Siddhartha", "Empuraan (L2E)",
+            // Japan
+            "All You Need Is Kill", "Mobile Suit Gundam Hathaway: The Sorcery of Nymph Circe", 
+            "The Dangers in My Heart: The Movie", "Shin Gintama Movie", "Girls und Panzer Act 2",
+            // Korea
+            "Boy", "Project Y", "Humint", "Sugar", "Pavane", "The King’s Warden",
+            // Others
+            "Asterix: The Kingdom of Nubia", "The Three Musketeers: Part III", "Conni – Mystery of the Crane", 
+            "Ferrari: The Legacy", "The Shadow of the Sun", "Cheburashka 2", 
+            "Sulutan", "Angkinin Mo Ako", "Bagong Tukso", "The Djinn’s Curse", "Qorin 2",
+            // Bangladesh
+            "Rakkhosh", "Soldier", "Prince", "Ekhane Rajnoitik Alaap Joruri",
+            // Animation
+            "The Angry Birds Movie 3", "Animal Crackers 2", "Batman: Knightfall"
+        ];
+
+        const giftList = [
+            "Free Xbox Gift Card Codes",
+            "Free Roblox Gift Card Codes",
+            "Free Amazon Gift Card Codes",
+            "Free PSN Gift Card Codes",
+            "Free Nintendo Gift Card Codes",
+            "Monopoly Go Free Dice",
+            "Dice Dreams Free Rolls",
+            "Brawl Stars Free Gems",
+            "Free Tiktok Followers",
+            "Free Instragram Followers",
+            "Stumble Guys Gems Generator",
+            "Coin Master Free Spin",
+            "Call of Duty CP Generator",
+            "Cash App Money Generator",
+            "Free V Bucks Generator"
+        ];
+
+        // -- IMAGE GENERATOR FUNCTION --
+        // This is the trick: uses Bing Search Image API (public) to find image by name
+        function getAutoImage(keyword, type) {
+            const query = type === 'movie' ? keyword + " movie poster high quality" : keyword + " official card";
+            // Using a dynamic search image service that doesn't require API Key for simple thumbnails
+            return `https://tse2.mm.bing.net/th?q=${encodeURIComponent(query)}&w=300&h=450&c=7&rs=1`;
+        }
+
+        // -- RENDER MOVIES --
+        const contentBody = document.getElementById('content-body');
+        
+        let htmlBuffer = '<div class="category-title">LATEST HD MOVIES</div><div class="grid">';
+        let counter = 0;
+
+        movieList.forEach((movie, index) => {
+            const imgSrc = getAutoImage(movie, 'movie');
+            
+            htmlBuffer += `
+                <div class="card">
+                    <a href="${MOVIE_LINK}">
+                        <div class="poster-box">
+                            <img src="${imgSrc}" class="poster-img" alt="${movie}" onerror="this.src='https://via.placeholder.com/300x450?text=No+Image'">
+                            <div class="play-overlay">▶</div>
+                        </div>
+                        <div class="card-info">
+                            <div class="movie-name">${movie}</div>
+                            <div class="btn-watch">SIGN UP TO WATCH</div>
+                        </div>
+                    </a>
+                </div>
+            `;
+            counter++;
+
+            // Inject Ad every 6 items
+            if (counter % 6 === 0 && index !== movieList.length - 1) {
+                htmlBuffer += `</div>
+                <div class="ad-container">
+                    <script>
+                        atOptions = { 'key' : '4aafe09492b089256342c7f5681abad0', 'format' : 'iframe', 'height' : 90, 'width' : 728, 'params' : {} };
+                    <\/script>
+                    <script src="https://lozengehelped.com/4aafe09492b089256342c7f5681abad0/invoke.js"><\/script>
+                </div>
+                <div class="grid">`;
+            }
+        });
+        htmlBuffer += '</div>'; // Close last grid
+        contentBody.innerHTML = htmlBuffer;
+
+        // -- RENDER GIFT CARDS --
+        const giftSection = document.getElementById('gift-section');
+        giftList.forEach(gift => {
+            const imgSrc = getAutoImage(gift, 'gift');
+            giftSection.innerHTML += `
+                <div class="card">
+                    <a href="${GIFT_LINK}">
+                        <div class="poster-box" style="height:150px;">
+                            <img src="${imgSrc}" class="poster-img" alt="${gift}">
+                        </div>
+                        <div class="card-info">
+                            <div class="movie-name">${gift}</div>
+                            <div class="btn-watch gift">GET FREE NOW</div>
+                        </div>
+                    </a>
+                </div>
+            `;
+        });
+
+        // -- TV CHANNEL LOGIC --
+        const tvTitle = document.getElementById('tv-title');
+        const tvBg = document.getElementById('tv-background');
+        let currentIdx = 0;
+
+        function updateTV() {
+            const movie = movieList[currentIdx];
+            const imgUrl = getAutoImage(movie, 'movie');
+            
+            tvTitle.style.opacity = 0;
+            
+            setTimeout(() => {
+                tvTitle.innerText = movie;
+                tvBg.style.backgroundImage = `url('${imgUrl}')`;
+                tvTitle.style.opacity = 1;
+            }, 500);
+
+            currentIdx = (currentIdx + 1) % movieList.length;
+        }
+
+        // Run TV Update loop
+        updateTV();
+        setInterval(updateTV, 5000); // Change every 5 seconds
+
+    </script>
+</body>
+</html>
